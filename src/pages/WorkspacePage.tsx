@@ -3,7 +3,7 @@ import { useParams } from "react-router";
 import { useBoardStore } from "@/shared/stores/useBoardStore";
 import { CreateBoardDialog } from "@/shared/components/CreateBoardDialog";
 import { WorkspaceFilter } from "@/features/workspace/ui/workspace-filter";
-import { WorkspaceProvider } from "@/features/workspace/ui/workspace-context";
+import { WorkspaceProvider } from "@/features/workspace/shared/workspace-context";
 import { WorkspaceDisplay } from "@/features/workspace/ui/workspace-display";
 
 export function WorkspacePage() {
