@@ -60,6 +60,7 @@ export function WorkspacePage() {
                 <WorkspaceFilter />
 
                 <WorkspaceDisplay
+                    boards={workspaceBoards}
                     setIsCreateBoardOpen={setIsCreateBoardOpen}
                 />
 

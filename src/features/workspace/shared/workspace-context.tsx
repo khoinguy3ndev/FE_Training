@@ -1,44 +1,19 @@
-import { useMemo, useState } from "react";
+import { useReducer } from "react";
 import {
   WorkspaceContext,
-  WorkspaceDisplayContext,
-  type WorkspaceContextType,
-  type WorkspaceDisplayContextType,
+  WorkspaceDispatchContext,
+  workspaceReducer,
+  initialWorkspaceState,
 } from "./context";
-import type { SortOption, ViewMode } from "./types";
-import type { Board } from "@/shared/lib/types";
 
 export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
-  const [searchQuery, setSearchQuery] = useState<string>("");
-  const [sortBy, setSortBy] = useState<SortOption>("az");
-  const [viewMode, setViewMode] = useState<ViewMode>("grid");
-  const [boards, setBoards] = useState<Board[]>([]);
-
-  const state: WorkspaceContextType = useMemo(
-    () => ({
-      searchQuery,
-      sortBy,
-      viewMode,
-      boards,
-    }),
-    [searchQuery, sortBy, viewMode, boards]
-  );
-
-  const dispatch: WorkspaceDisplayContextType = useMemo(
-    () => ({
-      setSearchQuery,
-      setSortBy,
-      setViewMode,
-      setBoards,
-    }),
-    [setSearchQuery, setSortBy, setViewMode, setBoards]
-  );
+  const [state, dispatch] = useReducer(workspaceReducer, initialWorkspaceState);
 
   return (
     <WorkspaceContext.Provider value={state}>
-      <WorkspaceDisplayContext.Provider value={dispatch}>
+      <WorkspaceDispatchContext.Provider value={dispatch}>
         {children}
-      </WorkspaceDisplayContext.Provider>
+      </WorkspaceDispatchContext.Provider>
     </WorkspaceContext.Provider>
   );
 }
