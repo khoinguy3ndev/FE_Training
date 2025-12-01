@@ -1,47 +1,58 @@
-import { useMemo, useContext } from "react";
-import type { Board } from "@/shared/lib/types";
-import type { SortOption } from "./types";
+import { useContext, useCallback } from "react";
 import { WorkspaceContext, WorkspaceDispatchContext } from "./context";
+import type { SortOption, ViewMode } from "./types";
 
-// Custom hook to filter and sort boards
-export function useFilteredBoards(boards: Board[], searchQuery: string, sortBy: SortOption): Board[] {
-  return useMemo(() => {
-    // Filter by search query
-    let result = boards;
-    
-    if (searchQuery.trim()) {
-      const query = searchQuery.toLowerCase().trim();
-      result = boards.filter(
-        (board) =>
-          board.title.toLowerCase().includes(query) ||
-          board.description?.toLowerCase().includes(query)
-      );
-    }
-
-    // Sort boards
-    return [...result].sort((a, b) => {
-      switch (sortBy) {
-        case 'az':
-          return a.title.localeCompare(b.title);
-        case 'za':
-          return b.title.localeCompare(a.title);
-        case 'recent':
-          return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-        case 'oldest':
-          return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
-        default:
-          return 0;
-      }
-    });
-  }, [boards, searchQuery, sortBy]);
-}
-
-// Custom hook to access workspace state
+/**
+ * Hook to access workspace state (searchQuery, sortBy, viewMode, boards)
+ */
 export function useWorkspaceState() {
-  return useContext(WorkspaceContext);
+    const context = useContext(WorkspaceContext);
+    if (!context) {
+        throw new Error("useWorkspaceState must be used within a WorkspaceProvider");
+    }
+    return context;
 }
 
-// Custom hook to access workspace dispatch
+/**
+ * Hook to access workspace dispatch actions
+ */
 export function useWorkspaceDispatch() {
-  return useContext(WorkspaceDispatchContext);
+    const { dispatch } = useContext(WorkspaceDispatchContext);
+    
+    const setSearchQuery = useCallback((query: string) => {
+        dispatch({ type: 'SET_SEARCH_QUERY', payload: query });
+    }, [dispatch]);
+
+    const setSortBy = useCallback((option: SortOption) => {
+        dispatch({ type: 'SET_SORT_BY', payload: option });
+    }, [dispatch]);
+
+    const setViewMode = useCallback((mode: ViewMode) => {
+        dispatch({ type: 'SET_VIEW_MODE', payload: mode });
+    }, [dispatch]);
+
+    const resetFilters = useCallback(() => {
+        dispatch({ type: 'RESET_FILTERS' });
+    }, [dispatch]);
+
+    return {
+        dispatch,
+        setSearchQuery,
+        setSortBy,
+        setViewMode,
+        resetFilters,
+    };
+}
+
+/**
+ * Combined hook for both state and dispatch
+ */
+export function useWorkspace() {
+    const state = useWorkspaceState();
+    const actions = useWorkspaceDispatch();
+    
+    return {
+        ...state,
+        ...actions,
+    };
 }

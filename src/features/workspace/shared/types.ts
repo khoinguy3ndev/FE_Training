@@ -2,7 +2,7 @@ export type SortOption = 'az' | 'za' | 'recent' | 'oldest';
 
 export type ViewMode = "grid" | "list";
 
-// Action types for useReducer
+// Action types for workspace reducer
 export type WorkspaceAction =
     | { type: 'SET_SEARCH_QUERY'; payload: string }
     | { type: 'SET_SORT_BY'; payload: SortOption }

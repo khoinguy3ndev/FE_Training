@@ -1,17 +1,25 @@
 import { createContext } from "react";
 import type { SortOption, ViewMode, WorkspaceAction } from "./types";
+import type { Board } from "@/shared/lib/types";
 
-// State type
 export type WorkspaceState = {
     searchQuery: string;
     sortBy: SortOption;
     viewMode: ViewMode;
 };
 
-// Initial state
+export type WorkspaceContextType = WorkspaceState & {
+    boards: Board[];
+};
+
+export type WorkspaceDispatchContextType = {
+    dispatch: React.Dispatch<WorkspaceAction>;
+};
+
+// Initial state for reducer
 export const initialWorkspaceState: WorkspaceState = {
     searchQuery: '',
-    sortBy: 'az',
+    sortBy: 'recent',
     viewMode: 'grid',
 };
 
@@ -25,16 +33,17 @@ export function workspaceReducer(state: WorkspaceState, action: WorkspaceAction)
         case 'SET_VIEW_MODE':
             return { ...state, viewMode: action.payload };
         case 'RESET_FILTERS':
-            return { ...initialWorkspaceState, viewMode: state.viewMode };
+            return initialWorkspaceState;
         default:
             return state;
     }
 }
 
-// Dispatch context type
-export type WorkspaceDispatchContextType = React.Dispatch<WorkspaceAction>;
+export const WorkspaceContext = createContext<WorkspaceContextType>({
+    ...initialWorkspaceState,
+    boards: [],
+});
 
-// Contexts
-export const WorkspaceContext = createContext<WorkspaceState>(initialWorkspaceState);
-
-export const WorkspaceDispatchContext = createContext<WorkspaceDispatchContextType>(() => {});
+export const WorkspaceDispatchContext = createContext<WorkspaceDispatchContextType>({
+    dispatch: () => {},
+});

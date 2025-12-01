@@ -2,22 +2,20 @@ import { Search, Plus, Kanban } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { Card, CardContent } from "@/shared/ui/card";
 import { BoardCard } from "@/features/dashboard/ui/boad-card";
-import { useWorkspaceState, useFilteredBoards } from "../shared/hooks";
-import type { Board } from "@/shared/lib/types";
+import { useWorkspaceState } from "../shared/hooks";
 
 export function WorkspaceDisplay({
-    boards,
     setIsCreateBoardOpen,
 }: {
-    boards: Board[];
     setIsCreateBoardOpen: (open: boolean) => void;
 }) {
     console.log("%cWorkspaceDisplay rendered", "color: yellow");
 
-    const { searchQuery, sortBy, viewMode } = useWorkspaceState();
-    
-    // Use the hook to filter and sort boards
-    const filteredAndSortedBoards = useFilteredBoards(boards, searchQuery, sortBy);
+    const {
+        searchQuery,
+        viewMode,
+        boards: filteredAndSortedBoards,
+    } = useWorkspaceState();
 
     return (
         <>
